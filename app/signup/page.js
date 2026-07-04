@@ -44,6 +44,7 @@ export default function Signup() {
     }
     try {
       await signInWithPopup(auth, googleProvider);
+      localStorage.removeItem("mockUser"); // Clear any mock sessions
       setMessage("✅ Sign-in successful! Redirecting...");
       setTimeout(() => {
         window.location.href = "/";
@@ -90,6 +91,7 @@ export default function Signup() {
       if (isLogin) {
         // Real Firebase Sign In
         await signInWithEmailAndPassword(auth, email, password);
+        localStorage.removeItem("mockUser"); // Clear mock session
         setMessage("✅ Sign-in successful! Redirecting...");
       } else {
         // Real Firebase Sign Up
@@ -98,6 +100,7 @@ export default function Signup() {
           email,
           password
         );
+        localStorage.removeItem("mockUser"); // Clear mock session
         const nameFromEmail = email.split("@")[0];
         const capitalizedName =
           nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
@@ -114,7 +117,24 @@ export default function Signup() {
       }, 1500);
     } catch (err) {
       console.error("Firebase auth error:", err);
-      setMessage(`❌ Error: ${err.message}`);
+      let friendlyMessage = `❌ Error: ${err.message}`;
+
+      // Map Firebase Auth error codes to user-friendly diagnostics
+      if (err.code === "auth/invalid-credential") {
+        friendlyMessage = isLogin
+          ? "❌ Invalid Credentials: The email or password entered does not match our records. If you don't have an account yet, click 'Sign Up' below to create one first!"
+          : "❌ Registration Mismatch: The credentials supplied are invalid. Please check your inputs and try again.";
+      } else if (err.code === "auth/email-already-in-use") {
+        friendlyMessage = "❌ Email Already In Use: This account already exists. Please click 'Log In' below to sign in instead.";
+      } else if (err.code === "auth/weak-password") {
+        friendlyMessage = "❌ Weak Password: The password must be at least 6 characters long.";
+      } else if (err.code === "auth/configuration-not-found") {
+        friendlyMessage = "❌ Setup Pending: Firebase Authentication has not been initialized. Click 'Get Started' inside the Authentication section of your Firebase Console.";
+      } else if (err.code === "auth/operation-not-allowed") {
+        friendlyMessage = "❌ Sign-in Disabled: The requested Sign-in Method (Email/Password or Google) is disabled in your Firebase console. Enable it in settings.";
+      }
+
+      setMessage(friendlyMessage);
     } finally {
       setIsSubmitting(false);
     }
