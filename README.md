@@ -58,6 +58,8 @@ GEMINI_API_KEY=your_gemini_api_key
 3. **Gemini**: Create a key in [Google AI Studio](https://aistudio.google.com/).
 
 ---
+## 🚀 live link
+https://vyapaara-ai.vercel.app/
 
 ## 🚀 How to Run Locally
 
